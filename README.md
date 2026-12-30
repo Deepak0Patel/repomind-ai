@@ -93,7 +93,7 @@ cd client && npm run build   # type-check + production build
 | `MONGO_URI` | server | MongoDB Atlas connection string. Empty = in-memory demo store |
 | `JWT_SECRET` | server | Token signing secret (long random string) |
 | `GEMINI_API_KEY` | server | Enables Gemini embeddings + AI answers. Empty = local BM25 + extractive demo mode |
-| `GEMINI_MODEL` | server | Generation model, default `gemini-2.5-flash` |
+| `GEMINI_MODEL` | server | Generation model, default `gemini-3.5-flash-lite` |
 | `GEMINI_EMBED_MODEL` | server | Embedding model, default `gemini-embedding-001` |
 | `GITHUB_TOKEN` | server | Optional; raises GitHub API rate limits, enables private repos the token can read. Public repos index without it via the archive fallback |
 | `CLIENT_URL` | server | Comma-separated CORS allowlist, e.g. your Vercel URL |
