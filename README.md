@@ -16,8 +16,10 @@ code — retrieval first, generation second, citations always.
 
 ## Features
 
-- **GitHub ingestion** — SSRF-safe (github.com owner/repo only), repo tree via GitHub REST API,
-  strict limits (120 files / 100 KB each), skips binaries, lockfiles, `node_modules`, vendored code
+- **GitHub ingestion** — SSRF-safe (github.com owner/repo only), repo tree via GitHub REST API
+  with automatic fallback to the codeload archive ZIP when the API rate-limits (shared-IP
+  hosting), so public repos index with no token; strict limits (120 files / 100 KB each),
+  skips binaries, lockfiles, `node_modules`, vendored code
 - **Code chunking** — overlapping line windows that break on natural boundaries and keep exact
   `path:start-end` line ranges for citations
 - **RAG retrieval, two modes** — Gemini embeddings + cosine similarity when `GEMINI_API_KEY` is set;
@@ -53,7 +55,8 @@ Express API (Render) ─────────────► GitHub REST API 
 ### RAG pipeline
 
 1. **Ingest** — fetch repo tree, keep indexable source/docs files within size/count caps,
-   download raw contents in parallel batches.
+   download raw contents in parallel batches. On GitHub API rate limit (403/429), fall back
+   to the `codeload.github.com` archive ZIP and extract the same filtered files in memory.
 2. **Chunk** — 60-line windows, 10-line overlap, break preferred at blank lines/declarations;
    each chunk stores path, language, start/end lines.
 3. **Embed / index** — Gemini `text-embedding-004` per chunk when a key exists; otherwise chunks
@@ -92,7 +95,7 @@ cd client && npm run build   # type-check + production build
 | `GEMINI_API_KEY` | server | Enables Gemini embeddings + AI answers. Empty = local BM25 + extractive demo mode |
 | `GEMINI_MODEL` | server | Generation model, default `gemini-2.0-flash` |
 | `GEMINI_EMBED_MODEL` | server | Embedding model, default `text-embedding-004` |
-| `GITHUB_TOKEN` | server | Optional; raises GitHub rate limits, enables private repos the token can read |
+| `GITHUB_TOKEN` | server | Optional; raises GitHub API rate limits, enables private repos the token can read. Public repos index without it via the archive fallback |
 | `CLIENT_URL` | server | Comma-separated CORS allowlist, e.g. your Vercel URL |
 | `MAX_FILES` / `MAX_FILE_SIZE` | server | Ingestion caps (default 120 / 100000 bytes) |
 | `VITE_API_URL` | client | Backend base URL in production; empty locally (Vite proxy) |
