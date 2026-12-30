@@ -6,8 +6,8 @@
  * fully demoable either way; the mode is always labelled in API responses.
  */
 export const hasGemini = () => Boolean(process.env.GEMINI_API_KEY);
-const model = () => process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-const embedModel = () => process.env.GEMINI_EMBED_MODEL || 'text-embedding-004';
+const model = () => process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const embedModel = () => process.env.GEMINI_EMBED_MODEL || 'gemini-embedding-001';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 
 export async function embedText(text) {
