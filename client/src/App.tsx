@@ -257,6 +257,7 @@ function Workspace() {
   const [question, setQuestion] = useState('');
   const [asking, setAsking] = useState(false);
   const [error, setError] = useState('');
+  const snippetRef = useRef<HTMLDivElement>(null);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [modeLabel, setModeLabel] = useState('');
   const [showFiles, setShowFiles] = useState(false);
@@ -352,7 +353,7 @@ function Workspace() {
             </>
           )}
           {activeCitation && (
-            <div className="snippet" aria-label="Cited code snippet">
+            <div className="snippet" aria-label="Cited code snippet" ref={snippetRef}>
               <div className="row between">
                 <code>{activeCitation.path}:{activeCitation.startLine}-{activeCitation.endLine}</code>
                 <button className="btn ghost small" onClick={() => setActiveCitation(null)}>Close</button>
@@ -383,7 +384,7 @@ function Workspace() {
                   <div className="citations">
                     <span className="muted small">Sources:</span>
                     {m.citations.map((c, i) => (
-                      <button key={i} className="cite" onClick={() => { setActiveCitation(c); setShowFiles(true); }} title={`Relevance ${c.score}`}>
+                      <button key={i} className="cite" onClick={() => { setActiveCitation(c); setTimeout(() => snippetRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50); setShowFiles(true); }} title={`Relevance ${c.score}`}>
                         {c.path}:{c.startLine}-{c.endLine}
                       </button>
                     ))}

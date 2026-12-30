@@ -126,7 +126,7 @@ h1 { overflow-wrap: anywhere; }
   .card { padding: 1rem; }
   .features { line-height: 1.7; }
   .features li { margin-bottom: .5rem; }
-  .arch { font-size: .68rem; }
+  .arch { font-size: .55rem; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
   .repo-grid { grid-template-columns: 1fr; }
   .add-repo .row { flex-direction: column; align-items: stretch; }
