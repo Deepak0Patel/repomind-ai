@@ -55,7 +55,7 @@ QUESTION: ${question}`;
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } }),
   });
-  if (!res.ok) throw new Error(`Gemini generation failed (${res.status})`);
+  if (!res.ok) { const body=await res.text().catch(()=> ''); console.error('Gemini generation failed',res.status,body.slice(0,300)); throw new Error(`Gemini generation failed (${res.status})`); }
   const data = await res.json();
   const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
   if (!text) throw new Error('Gemini returned an empty answer');
@@ -74,7 +74,7 @@ ${contextBlock(sampleChunks.map((chunk) => ({ chunk })))}`;
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.2 } }),
   });
-  if (!res.ok) throw new Error(`Gemini generation failed (${res.status})`);
+  if (!res.ok) { const body=await res.text().catch(()=> ''); console.error('Gemini generation failed',res.status,body.slice(0,300)); throw new Error(`Gemini generation failed (${res.status})`); }
   const data = await res.json();
   return data.candidates?.[0]?.content?.parts?.map((p) => p.text).join('') || '';
 }
