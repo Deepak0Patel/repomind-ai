@@ -18,11 +18,13 @@ type Auth = ReturnType<typeof useAuth>;
 
 export default function App() {
   const auth = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
   return (
     <>
       <header className="topbar">
         <Link to="/" className="brand" aria-label="RepoMind AI home">🧠 RepoMind <span>AI</span></Link>
-        <nav aria-label="Main">
+        <button className="menu-btn" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? '✕' : '☰'}</button>
+        <nav aria-label="Main" className={menuOpen ? 'open' : ''} onClick={() => setMenuOpen(false)}>
           {auth.user ? (
             <>
               <Link to="/dashboard">My repos</Link>
@@ -257,6 +259,7 @@ function Workspace() {
   const [error, setError] = useState('');
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
   const [modeLabel, setModeLabel] = useState('');
+  const [showFiles, setShowFiles] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   const load = useCallback(async () => {
@@ -333,7 +336,9 @@ function Workspace() {
       )}
 
       <div className="workspace-grid">
-        <aside className="card sidebar" aria-label="File tree and architecture">
+        <aside className={`card sidebar ${showFiles ? 'open' : ''}`} aria-label="File tree and architecture">
+          <button className="btn ghost sidebar-toggle" aria-expanded={showFiles} onClick={() => setShowFiles(!showFiles)}>{showFiles ? 'Hide files & architecture' : '📂 Files & architecture'}</button>
+          <div className="sidebar-body">
           <h2>Files</h2>
           <ul className="file-tree">
             {repo.files.map((f) => <li key={f}><code>{f}</code></li>)}
@@ -355,6 +360,7 @@ function Workspace() {
               <pre>{activeCitation.snippet}</pre>
             </div>
           )}
+          </div>
         </aside>
 
         <section className="card chat" aria-label="Chat with this codebase">
@@ -377,7 +383,7 @@ function Workspace() {
                   <div className="citations">
                     <span className="muted small">Sources:</span>
                     {m.citations.map((c, i) => (
-                      <button key={i} className="cite" onClick={() => setActiveCitation(c)} title={`Relevance ${c.score}`}>
+                      <button key={i} className="cite" onClick={() => { setActiveCitation(c); setShowFiles(true); }} title={`Relevance ${c.score}`}>
                         {c.path}:{c.startLine}-{c.endLine}
                       </button>
                     ))}
